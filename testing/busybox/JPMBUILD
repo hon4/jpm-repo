@@ -8,7 +8,7 @@ license="GPL-2.0"
 makedepends="linux-headers"
 options="!check" # no tests
 source="https://busybox.net/downloads/busybox-$pkgver.tar.bz2"
-builddir="$srcdir/busybox-$pkgver"
+builddir="busybox-$pkgver"
 
 build() {
 	make defconfig
