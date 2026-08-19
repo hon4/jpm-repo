@@ -31,3 +31,10 @@ check() {
 package() {
 	make DESTDIR="$pkgdir" install
 }
+
+syntax() {
+	pkgdesc="Syntax highlighting definitions for $pkgname"
+	depends="$pkgname=$pkgver-r$pkgrel"
+
+	amove usr/share/nano
+}
