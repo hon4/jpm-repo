@@ -8,6 +8,7 @@ license="GPL-3.0-or-later"
 makedepends="linux-headers ncurses-dev"
 subpackages="$pkgname-doc $pkgname-syntax::noarch"
 source="https://www.nano-editor.org/dist/v${pkgver%%.*}/nano-$pkgver.tar.xz"
+builddir="nano-$pkgver"
 
 build() {
 	./configure \
