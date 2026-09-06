@@ -36,5 +36,13 @@ syntax() {
 	pkgdesc="Syntax highlighting definitions for $pkgname"
 	depends="$pkgname=$pkgver-r$pkgrel"
 
-	amove usr/share/nano
+	jmove usr/share/nano
+}
+
+doc() {
+	pkgdesc="Documentation files of $pkgname"
+
+	jmove usr/share/man
+	jmove usr/share/doc
+	jmove usr/share/info
 }
