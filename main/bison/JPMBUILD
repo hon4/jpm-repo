@@ -1,0 +1,21 @@
+pkgname=bison
+pkgver=3.8.2
+pkgrel=0
+pkgdesc="GNU Bison"
+url="https://gnu.org/software/bison"
+arch="all"
+license="GPL-3.0"
+depends="m4"
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/bison/bison-$pkgver.tar.xz"
+builddir="bison-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
