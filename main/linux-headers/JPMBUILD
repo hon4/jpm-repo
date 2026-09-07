@@ -1,0 +1,15 @@
+pkgname=linux-headers
+pkgver=6.12.48
+pkgrel=0
+pkgdesc="Linux Kernel Headers"
+url="https://kernel.org"
+arch="noarch"
+license="GPL-2.0"
+makedepends="rsync"
+options="!check" # no tests
+source="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$pkgver.tar.xz"
+builddir="linux-$pkgver"
+
+package() {
+	make INSTALL_HDR_PATH="${pkgdir}/usr" headers_install
+}
