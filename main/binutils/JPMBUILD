@@ -1,0 +1,21 @@
+pkgname=binutils
+pkgver=2.44
+pkgrel=0
+pkgdesc="GNU BinUtils"
+url="https://www.gnu.org/software/binutils/"
+arch="all"
+license="GPL-3.0"
+makedepends="perl"
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://sourceware.org/pub/binutils/releases/binutils-$pkgver.tar.gz"
+builddir="binutils-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --with-sysroot --disable-nls --disable-werror
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
