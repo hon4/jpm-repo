@@ -1,0 +1,22 @@
+pkgname=autoconf
+pkgver=2.72
+pkgrel=0
+pkgdesc="GNU autoconf"
+url="https://gnu.org/software/autoconf"
+arch="noarch"
+license="GPL-2.0, GPL-3.0"
+depends="m4 perl"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/autoconf/autoconf-$pkgver.tar.xz"
+builddir="autoconf-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
