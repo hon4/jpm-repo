@@ -1,0 +1,21 @@
+pkgname=rsync
+pkgver=3.4.1
+pkgrel=0
+pkgdesc="rsync file transfer tool"
+url="https://rsync.samba.org"
+arch="all"
+license="GPL-3.0"
+makedepends="xxhash-dev lz4-dev openssl-dev"
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://download.samba.org/pub/rsync/src/rsync-$pkgver.tar.gz"
+builddir="rsync-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-zstd
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
