@@ -1,0 +1,21 @@
+pkgname=diffutils
+pkgver=3.12
+pkgrel=0
+pkgdesc="GNU diffutils"
+url="https://gnu.org/software/diffutils"
+arch="all"
+license="GPL-3.0"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/diffutils/diffutils-$pkgver.tar.xz"
+builddir="diffutils-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
