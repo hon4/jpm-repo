@@ -1,0 +1,22 @@
+pkgname=flex
+pkgver=2.6.4
+pkgrel=0
+pkgdesc="Flex: A fast lexical analyzer"
+url="https://flex.sourceforge.net"
+arch="all"
+license="BSD-2-Clause"
+makedepends="m4"
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://github.com/westes/flex/releases/download/v$pkgver/flex-$pkgver.tar.gz"
+builddir="flex-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+	ln -s flex "$pkgdir/usr/bin/lex"
+}
