@@ -1,0 +1,23 @@
+pkgname=argp-standalone
+pkgver=1.4.1
+pkgrel=0
+pkgdesc="Implementation of ARGP"
+url="https://github.com/ericonr/argp-standalone"
+arch="all"
+license="LGPL-2.1"
+makedepends="autoconf automake"
+options="!check" # no tests
+source="https://github.com/ericonr/argp-standalone/archive/$pkgver.tar.gz"
+builddir="$pkgname-$pkgver"
+
+build() {
+	autoreconf -vif
+	CFLAGS="$CFLAGS -fPIC"
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr
+	make -j$(nproc)
+}
+
+package() {
+	install -D -m644 argp.h "$pkgdir/usr/include/argp.h"
+	install -D -m755 libargp.a "$pkgdir/usr/lib/libargp.a"
+}
