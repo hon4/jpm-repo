@@ -1,0 +1,23 @@
+pkgname=musl
+pkgver=1.2.5
+pkgrel=0
+pkgdesc="The musl libc c library"
+url="https://musl.libc.org"
+arch="all"
+license="MIT"
+makedepends=""
+options="lib64 !check" # no tests
+source="https://musl.libc.org/releases/musl-$pkgver.tar.gz"
+builddir="musl-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --enable-debug
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+	#move files for compatibility
+	mv "$pkgdir/usr/lib/libc.so" "$pkgdir/lib/libc.musl-x86_64.so.1"
+	ln -snf libc.musl-x86_64.so.1 "$pkgdir/lib/ld-musl-x86_64.so.1"
+}
