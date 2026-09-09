@@ -1,0 +1,22 @@
+pkgname=busybox
+pkgver=1.36.1
+pkgrel=0
+pkgdesc="busybox linux basic commands"
+url="https://busybox.net"
+arch="all"
+license="GPL-2.0"
+makedepends="linux-headers"
+options="!check" # no tests
+source="https://busybox.net/downloads/busybox-$pkgver.tar.bz2"
+builddir="busybox-$pkgver"
+
+build() {
+	make defconfig
+	#Disable CBQ - Fails Networking with KRNL 6.12.48
+	sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+	make CFLAGS="-static" LDFLAGS="-static" -j$(nproc)
+}
+
+package() {
+	make CFLAGS="-static" LDFLAGS="-static" -j$(nproc) CONFIG_PREFIX=${pkgdir} install
+}
