@@ -1,0 +1,30 @@
+pkgname=gcc
+pkgver=14.2.0
+pkgrel=0
+pkgdesc="GNU GCC"
+url="https://gcc.gnu.org"
+arch="all"
+license="GPL-3.0"
+makedepends="binutils"
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-$pkgver.tar.xz"
+builddir="gcc-$pkgver"
+
+build() {
+	./contrib/download_prerequisites
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls --enable-languages=c,c++ --without-headers --disable-hosted-libstdcxx --disable-multilib --with-pkgversion="JLinux $pkgver"
+	make all-gcc -j$(nproc)
+	make all-target-libgcc -j$(nproc)
+	make all-target-libstdc++-v3 -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install-gcc
+	make DESTDIR="$pkgdir" install-target-libgcc
+	make DESTDIR="$pkgdir" install-target-libstdc++-v3
+	#Move data from /usr/lib64 to /usr/lib
+	mkdir -p "$pkgdir/usr/lib"
+	cp -r "$pkgdir/usr/lib64/*" "$pkgdir/usr/lib/"
+	rm -rf "$pkgdir/usr/lib64"
+}
