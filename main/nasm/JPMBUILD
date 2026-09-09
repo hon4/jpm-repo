@@ -1,0 +1,21 @@
+pkgname=nasm
+pkgver=2.16.03
+pkgrel=0
+pkgdesc="NASM - The Netwide Assembler"
+url="https://nasm.us"
+arch="all"
+license="BSD-2-Clause"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://www.nasm.us/pub/nasm/releasebuilds/$pkgver/nasm-$pkgver.tar.xz"
+builddir="nasm-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
