@@ -1,0 +1,21 @@
+pkgname=findutils
+pkgver=4.10.0
+pkgrel=0
+pkgdesc="GNU findutils"
+url="https://gnu.org/software/findutils"
+arch="all"
+license="GPL-3.0"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/findutils/findutils-$pkgver.tar.xz"
+builddir="findutils-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --localstatedir=/var --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
