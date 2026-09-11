@@ -7,6 +7,7 @@ arch="all"
 license="LGPL-2.1"
 makedepends="autoconf automake"
 options="!check" # no tests
+subpackages="$pkgname-dev"
 source="https://github.com/ericonr/argp-standalone/archive/$pkgver.tar.gz"
 builddir="$pkgname-$pkgver"
 
