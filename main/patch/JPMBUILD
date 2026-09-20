@@ -1,0 +1,21 @@
+pkgname=patch
+pkgver=2.8
+pkgrel=0
+pkgdesc="GNU patch"
+url="https://savannah.gnu.org/projects/patch/"
+arch="all"
+license="GPL-3.0"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc"
+source="https://ftp.gnu.org/gnu/patch/patch-$pkgver.tar.xz"
+builddir="patch-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
