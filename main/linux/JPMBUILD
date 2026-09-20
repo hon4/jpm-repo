@@ -1,0 +1,32 @@
+pkgname=linux
+pkgver=6.12.48
+pkgrel=0
+pkgdesc="The Linux Kernel"
+url="https://kernel.org"
+arch="all"
+license="GPL-2.0"
+makedepends="flex bison linux-headers=$pkgver-r$pkgrel elfutils-dev openssl-dev diffutils findutils perl"
+depends="linux-modules"
+options="!check" # no tests
+subpackages="linux-modules:_modules"
+source="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$pkgver.tar.xz"
+builddir="linux-$pkgver"
+
+build() {
+	cp $srcdir/config-6.12.48-lts .config
+	make -j$(nproc)
+}
+
+package() {
+	mkdir -p ${pkgdir}/boot
+	cp arch/x86/boot/bzImage ${pkgdir}/boot/vmlinuz-lts
+	cp .config ${pkgdir}/boot/config-${pkgver}-lts
+	make INSTALL_MOD_PATH="${pkgdir}" modules_install
+}
+
+_modules() {
+	pkgdesc="Linux Kernel Modules"
+	depends=
+
+	jmove lib/modules
+}
