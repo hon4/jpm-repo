@@ -1,0 +1,36 @@
+pkgname=lua5.3
+pkgver=5.3.6
+pkgrel=0
+pkgdesc="A liteweight programming language"
+url="https://lua.org"
+arch="all"
+license="MIT"
+makedepends="readline-dev"
+options="!check" # no tests
+subpackages="$pkgname-dev $pkgname-doc $pkgname-libs"
+source="https://www.lua.org/ftp/lua-$pkgver.tar.gz"
+builddir="lua-$pkgver"
+
+build() {
+	patch -p1 < "$srcdir/lua-5.3-module_paths.patch"
+	make linux -j$(nproc)
+}
+
+package() {
+	make INSTALL_TOP="$pkgdir/usr" install
+	mkdir -p "$pkgdir/usr/share/man"
+	mv "$pkgdir/usr/man" "$pkgdir/usr/share"
+	#Fix bin paths filenames
+	mv "$pkgdir/usr/bin/lua" "$pkgdir/usr/bin/lua5.3"
+	mv "$pkgdir/usr/bin/luac" "$pkgdir/usr/bin/luac5.3"
+	#/usr/share/lua is an empty dir
+	rm -rf "$pkgdir/usr/share/lua"
+}
+
+libs() {
+	pkgdesc="Lua dynamic library runtime"
+	replaces="lua"
+
+	mkdir -p "$subpkgdir"/usr
+	mv "$pkgdir"/usr/lib "$subpkgdir"/usr/
+}
