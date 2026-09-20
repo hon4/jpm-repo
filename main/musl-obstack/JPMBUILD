@@ -1,0 +1,22 @@
+pkgname=musl-obstack
+pkgver=1.2.3
+pkgrel=0
+pkgdesc="Standalone lib of glibc obstack, missing in musl libc"
+url="https://github.com/void-linux/musl-obstack"
+arch="all"
+license="GPL-2.0"
+makedepends="autoconf automake libtool"
+options="!check" # no tests
+subpackages="$pkgname-dev"
+source="https://github.com/void-linux/musl-obstack/archive/refs/tags/v$pkgver.tar.gz"
+builddir="musl-obstack-$pkgver"
+
+build() {
+	./bootstrap.sh
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
