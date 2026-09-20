@@ -1,0 +1,21 @@
+pkgname=openssl
+pkgver=3.5.4
+pkgrel=0
+pkgdesc="OpenSSL LTS"
+url="https://openssl-library.org/source/"
+arch="all"
+license="Apache-2.0"
+makedepends="perl linux-headers"
+options="!check" # no tests
+subpackages="$pkgname-doc $pkgname-dev"
+source="https://github.com/openssl/openssl/releases/download/openssl-$pkgver/openssl-$pkgver.tar.gz"
+builddir="openssl-$pkgver"
+
+build() {
+	./config --prefix=/usr --libdir=lib
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
