@@ -1,0 +1,54 @@
+pkgname=elfutils
+pkgver=0.194
+pkgrel=0
+pkgdesc="Tools for modifying ELF files"
+url="https://sourceware.org/elfutils"
+arch="all"
+license="GPL-3.0 AND (GPL-2.0 OR LGPL-3.0)"
+makedepends="zlib-dev argp-standalone musl-fts-dev musl-obstack-dev musl-libintl linux-headers"
+depends="linux-modules"
+options="!check" # no tests
+subpackages="$pkgname-dev
+	$pkgname-doc
+	libasm
+	libdw
+	libelf"
+source="https://sourceware.org/elfutils/ftp/$pkgver/elfutils-$pkgver.tar.bz2"
+builddir="elfutils-$pkgver"
+
+build() {
+	#Apply the musl-macros.patch
+	patch -p1 < "$srcdir/musl-macros.patch"
+	./configure --prefix=/usr --disable-werror --program-prefix=eu- --disable-libdebuginfod --disable-debuginfod --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
+
+libasm() {
+	pkgdesc="Library to assemble and disassamble instructions"
+	#depends in exact ver
+	depends="libelf=$pkgver-r$pkgrel"
+
+	jmove usr/lib/libasm-*.so
+	jmove usr/lib/libasm.so.*
+}
+
+libdw() {
+	pkgdesc="Library to read DWARF, find separate debuginfo, symbols and inspect process state"
+	#depends exact ver
+	depends="libdw=$pkgver-r$pkgrel libelf=$pkgver-r$pkgrel"
+
+	jmove usr/lib/libdw-*.so
+	jmove usr/lib/libdw.so.*
+}
+
+libelf() {
+	pkgdesc="Library to read, modify and create ELF files"
+	depends=""
+
+	jmove usr/lib/libelf-*.so
+	jmove usr/lib/libelf.so.*
+}
