@@ -6,7 +6,6 @@ url="https://sourceware.org/elfutils"
 arch="all"
 license="GPL-3.0 AND (GPL-2.0 OR LGPL-3.0)"
 makedepends="zlib-dev argp-standalone musl-fts-dev musl-obstack-dev musl-libintl linux-headers"
-depends="linux-modules"
 options="!check" # no tests
 subpackages="$pkgname-dev
 	$pkgname-doc
