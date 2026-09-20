@@ -1,0 +1,22 @@
+pkgname=musl-fts
+pkgver=1.2.7
+pkgrel=0
+pkgdesc="fts(3) functions, missing in musl libc"
+url="https://github.com/void-linux/musl-fts"
+arch="all"
+license="BSD-3-Clause"
+makedepends="automake autoconf libtool"
+options="!check" # no tests
+subpackages="$pkgname-dev"
+source="https://github.com/void-linux/musl-fts/archive/refs/tags/v$pkgver.tar.gz"
+builddir="musl-fts-$pkgver"
+
+build() {
+	./bootstrap.sh
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
