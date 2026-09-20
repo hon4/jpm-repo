@@ -1,0 +1,21 @@
+pkgname=readline
+pkgver=8.3
+pkgrel=0
+pkgdesc="GNU readline library"
+url="https://www.gnu.org/software/readline"
+arch="all"
+license="GPL-3.0"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-dev $pkgname-doc"
+source="https://ftp.gnu.org/gnu/readline/readline-$pkgver.tar.gz"
+builddir="readline-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --enable-static --disable-nls
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
