@@ -1,0 +1,211 @@
+pkgname=jlinux-base
+pkgver=1.0.2
+_pkgver_major=${pkgver%%.*}
+pkgrel=0
+pkgdesc="The JLinux base"
+url="https://jlinux.sourceforge.io"
+arch="noarch"
+license="GPL-2.0"
+depends="jlinux-release"
+subpackages="jlinux-release:_release jlinux-data:_data jlinux-rootstruct:_rootstruct"
+options="!check" # no tests
+
+package() {
+	mkdir -p "$pkgdir"
+}
+
+_release() {
+	pkgdesc="JLinux Release Info"
+	depends=""
+
+	mkdir -p "$subpkgdir/etc"
+
+	#Create os-release
+	cat > "$subpkgdir/etc/os-release" <<EOF
+NAME="JLinux"
+ID=jlinux
+VERSION_ID=$pkgver
+PRETTY_NAME="JLinux ${_pkgver_major}"
+HOME_URL="$url"
+EOF
+
+	mkdir -p "$subpkgdir/usr/lib"
+
+	#Create os-release symlink
+	ln -s ../../etc/os-release "$subpkgdir/usr/lib/os-release"
+}
+
+_data() {
+	depends=""
+	
+	#Create /etc directory
+	mkdir -p "$subpkgdir/etc"
+
+	#Create /etc/fstab
+	touch "$subpkgdir/etc/fstab"
+	
+	#Create /etc/passwd
+	cat > "$subpkgdir/etc/passwd" <<'EOF'
+root:x:0:0:root:/root:/bin/sh
+EOF
+
+	#Create /etc/mtab
+	ln -s /proc/mounts "$subpkgdir/etc/mtab"
+
+	#Create /etc/shadow
+	cat > "$subpkgdir/etc/shadow" <<'EOF'
+root:$6$E0uUW9r1SZsREohp$fUKmXAJDWvichhVTw9ugYwbcqREKbWjn3pJ3FCQDfyEHQ7EA6jofqFlWoQyDcam8EdbGqtWQ0KcyVpwQK9FoY1:20385:0:::::
+EOF
+
+	#Create /etc/group
+	cat > "$subpkgdir/etc/group" <<'EOF'
+root:x:0:
+EOF
+
+	#Create /etc/hosts
+	cat > "$subpkgdir/etc/hosts" <<'EOF'
+#IP Address	Domain(s)
+127.0.0.1	localhost
+EOF
+
+	#Create /etc/resolv.conf
+	cat > "$subpkgdir/etc/resolv.conf" <<'EOF'
+#nameserver 1.1.1.1
+EOF
+
+	#Create /etc/hostname
+	cat > "$subpkgdir/etc/hostname" <<'EOF'
+localhost
+EOF
+
+	#Create /etc/issue
+	cat > "$subpkgdir/etc/issue" <<'EOF'
+Welcome to JLinux 1
+Kernel \r on an \m (\l)
+
+EOF
+
+	#Create /etc/motd
+	cat > "$subpkgdir/etc/motd" <<'EOF'
+Welcome to JLinux 1
+Website: https://jlinux.sourceforge.io
+
+EOF
+
+	#Create /etc/inittab
+	cat > "$subpkgdir/etc/inittab" <<'EOF'
+# /etc/inittab
+::sysinit:/etc/init.d/rcS
+#::sysinit:/sbin/openrc sysinit
+#::sysinit:/sbin/openrc boot
+#::wait:/sbin/openrc default
+
+#Setup getty's
+tty1::respawn:/sbin/getty 38400 tty1
+tty2::respawn:/sbin/getty 38400 tty2
+tty3::respawn:/sbin/getty 38400 tty3
+tty4::respawn:/sbin/getty 38400 tty4
+tty5::respawn:/sbin/getty 38400 tty5
+tty6::respawn:/sbin/getty 38400 tty6
+
+# Handle Ctrl+Alt+Delete
+::ctrlaltdel:/sbin/reboot
+
+# Stuff to do before reboot
+#::shutdown:/sbin/openrc shutdown
+
+EOF
+
+	#Create /etc/init.d
+	mkdir -p "$subpkgdir/etc/init.d"
+	#Create /etc/init.d/rcS
+	cat > "$subpkgdir/etc/init.d/rcS" <<'EOF'
+#!/bin/sh
+hostname localhost
+echo "Hello from /etc/init.d/rcS!"
+
+EOF
+	#Mark rcS executable
+	chmod +x "$subpkgdir/etc/init.d/rcS"
+
+	#Create /etc/profile and profile.d
+	mkdir -p "$subpkgdir/etc/profile.d"
+	cat > "$subpkgdir/etc/profile" <<'EOF'
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Prompt format for Ash (Bash use /etc/bashrc)
+if [ "`id -u`" -eq 0 ]; then
+	PS1='\u@\h:\w\# '
+else
+	PS1='\u@\h:\w\$ '
+fi
+
+# Export all vars and set mask
+export PATH PS1
+umask 022
+
+for i in /etc/profile.d/*.sh ; do
+	if [ -r "$i" ]; then
+		. $i
+	fi
+done
+EOF
+
+	#Create /etc/securetty
+	cat > "$subpkgdir/etc/securetty" <<'EOF'
+# /etc/securetty: List of terminals on which root is allowed to login.
+console
+
+# For serial port
+#ttyS0
+
+# Standard consoles
+tty1
+tty2
+tty3
+tty4
+tty5
+tty6
+tty7
+tty8
+EOF
+
+	#Create /etc/shells
+	cat > "$subpkgdir/etc/shells" <<'EOF'
+# valid login shells
+/bin/sh
+/bin/ash
+EOF
+
+}
+
+_rootstruct() {
+	pkgdesc="Root Structure for JLinux"
+	depends=""
+
+	#Create root
+	mkdir -p "$subpkgdir"
+
+	#mkdir $subpkgdir/bin
+	ln -s usr/bin "$subpkgdir/bin"
+	mkdir "$subpkgdir/dev"
+	mkdir "$subpkgdir/etc"
+	mkdir "$subpkgdir/home"
+	#mkdir $subpkgdir/lib
+	ln -s usr/lib "$subpkgdir/lib" #APK Do not installs the lib, need patches - But JPM supports it :) :)
+	#Trash apk package manager, it will be created manually untill apk get patched.
+	mkdir "$subpkgdir/proc"
+	mkdir "$subpkgdir/root"
+	mkdir "$subpkgdir/run"
+	#mkdir $subpkgdir/sbin
+	ln -s usr/sbin "$subpkgdir/sbin"
+	mkdir "$subpkgdir/sys"
+	mkdir "$subpkgdir/tmp"
+	
+	#/usr subdirs
+	mkdir -p "$subpkgdir/usr/bin"
+	mkdir -p "$subpkgdir/usr/sbin"
+	mkdir -p "$subpkgdir/usr/lib"
+
+	mkdir "$subpkgdir/var"	
+}
