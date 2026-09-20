@@ -1,0 +1,21 @@
+pkgname=xz
+pkgver=5.8.1
+pkgrel=0
+pkgdesc="XZ compression utilities"
+url="https://tukaani.org/xz"
+arch="all"
+license="0BSD AND Public-Domain"
+makedepends=""
+options="!check" # no tests
+subpackages="$pkgname-doc $pkgname-dev"
+source="https://github.com/tukaani-project/xz/releases/download/v$pkgver/xz-$pkgver.tar.xz"
+builddir="xz-$pkgver"
+
+build() {
+	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-doc
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
