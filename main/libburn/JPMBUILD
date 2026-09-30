@@ -1,0 +1,26 @@
+pkgname=libburn
+pkgver=1.5.8
+pkgrel=0
+pkgdesc="Library for reading, mastering and writing optical discs"
+url="https://dev.lovelyhq.com/libburnia/web/wiki"
+arch="all"
+license="GPL-2.0"
+makedepends="linux-headers"
+options="!check" # no tests
+subpackages="$pkgname-dev $pkgname-doc"
+source="https://files.libburnia-project.org/releases/libburn-$pkgver.tar.gz"
+builddir="libburn-$pkgver"
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--disable-static
+
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
