@@ -1,0 +1,23 @@
+pkgname=git
+pkgver=2.56.0
+pkgrel=0
+pkgdesc="Distributed version control system"
+url="https://git-scm.com"
+arch="all"
+license="GPL-2.0"
+makedepends="curl-dev expat-dev file openssl-dev>3 pcre2-dev pwrl-dev perl-error xmlto zlib-dev gettext-dev cargo"
+options="!check" # no tests
+subpackages=""
+source="https://www.kernel.org/pub/software/scm/git/git-$pkgver.tar.xz"
+builddir="git-$pkgver"
+
+build() {
+	make configure
+	./configure --prefix=/usr
+	make -j$(nproc)
+	#make prefix=/usr DESTDIR="$pkgdir" all -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
