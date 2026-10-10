@@ -1,0 +1,25 @@
+pkgname=jpm
+pkgver=0.0.2
+pkgrel=0
+pkgdesc="The JLinux Package Manager"
+url="https://github.com/hon4/jpm"
+arch="all"
+license="GPL-2.0"
+makedepends=""
+options="!check" # no tests
+subpackages=""
+source="https://github.com/hon4/jpm/releases/download/v$pkgver/jpm-$pkgver.tar.gz"
+builddir="jpm-$pkgver"
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr
+
+	make -j$(nproc)
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
