@@ -12,11 +12,22 @@ builddir="busybox-$pkgver"
 
 build() {
 	make defconfig
+
 	#Disable CBQ - Fails Networking with KRNL 6.12.48
 	sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+
+	# Enable DHCP client
+	sed -i 's/^# CONFIG_UDHCPC is not set/CONFIG_UDHCPC=y/' .config
+
+	# Set DHCP default script path
+	sed -i 's|^CONFIG_UDHCPC_DEFAULT_SCRIPT=.*|CONFIG_UDHCPC_DEFAULT_SCRIPT="/usr/share/udhcpc/default.script"|' .config
+
 	make CFLAGS="-static" LDFLAGS="-static" -j$(nproc)
 }
 
 package() {
 	make CFLAGS="-static" LDFLAGS="-static" -j$(nproc) CONFIG_PREFIX=${pkgdir} install
+
+	# Install DHCP script
+	install -Dm755 examples/udhcp/simple.script "${pkgdir}/usr/share/udhcpc/default.script"
 }
