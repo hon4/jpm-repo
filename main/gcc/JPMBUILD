@@ -13,9 +13,33 @@ builddir="gcc-$pkgver"
 
 build() {
 	./contrib/download_prerequisites
-	./configure --build=$CBUILD --host=$CHOST --prefix=/usr --disable-nls --enable-languages=c,c++ --with-pkgversion="JLinux $pkgver" --enable-shared=libgcc,libstdc++ --enable-static --enable-threads --enable-tls --disable-multilib --enable-checking=release --disable-cet --disable-werror --enable-default-pie --enable-default-ssp --enable-link-serialization=2 --enable-linker-build-id --with-system-zlib
+
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--libdir=/usr/lib \
+		--with-slibdir=/usr/lib \
+		--disable-nls \
+		--enable-languages=c,c++ \
+		--with-pkgversion="JLinux $pkgver" \
+		--enable-shared \
+		--enable-static \
+		--enable-threads \
+		--enable-tls \
+		--disable-multilib \
+		--enable-checking=release \
+		--disable-cet \
+		--disable-werror \
+		--enable-default-pie \
+		--enable-default-ssp \
+		--enable-link-serialization=2 \
+		--enable-linker-build-id \
+		--with-system-zlib
+
 	#removed: --without-headers --disable-hosted-libstdcxx
 	#probably add: --disable-fixed-point --enable-__cxa_atexit
+
 	make all-gcc -j$(nproc)
 	make all-target-libgcc -j$(nproc)
 	make all-target-libstdc++-v3 -j$(nproc)
@@ -25,8 +49,4 @@ package() {
 	make DESTDIR="$pkgdir" install-gcc
 	make DESTDIR="$pkgdir" install-target-libgcc
 	make DESTDIR="$pkgdir" install-target-libstdc++-v3
-	#Move data from /usr/lib64 to /usr/lib
-	mkdir -p "$pkgdir/usr/lib"
-	cp -r "$pkgdir/usr/lib64/*" "$pkgdir/usr/lib/"
-	rm -rf "$pkgdir/usr/lib64"
 }
